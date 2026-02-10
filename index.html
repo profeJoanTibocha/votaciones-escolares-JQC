@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sistema de Votaciones Escolares</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+}
+
+.category {
+    margin-bottom: 30px;
+}
+
+.candidates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.card {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 10px;
+    width: 150px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.card:hover {
+    background: #eef3ff;
+}
+
+.card img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    background: #2c5cff;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:disabled {
+    background: gray;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Elecciones Escolares</h2>
+
+    <div id="login">
+        <label>Ingrese su código único de votación:</label>
+        <input type="text" id="codigo" />
+        <button onclick="validarCodigo()">Ingresar</button>
+        <p id="mensaje"></p>
+    </div>
+
+    <form id="votacion" style="display:none;">
+        
+        <div class="category">
+            <h3>Personería</h3>
+            <div class="candidates" id="personeria"></div>
+        </div>
+
+        <div class="category">
+            <h3>Contraloría</h3>
+            <div class="candidates" id="contraloria"></div>
+        </div>
+
+        <div class="category">
+            <h3>Cabildante</h3>
+            <div class="candidates" id="cabildante"></div>
+        </div>
+
+        <button type="button" onclick="enviarVoto()">Votar</button>
+    </form>
+</div>
+
+<script>
+// Códigos válidos (puedes generar 300 aquí)
+const codigosValidos = [
+    "ABC123", "DEF456", "GHI789", "JKL111", "MNO222"
+];
+
+// Candidatos (aquí puedes agregar cuantos quieras)
+const candidatos = {
+    personeria: [
+        {nombre: "Ana López", foto: "https://via.placeholder.com/100"},
+        {nombre: "Carlos Ruiz", foto: "https://via.placeholder.com/100"}
+    ],
+    contraloria: [
+        {nombre: "María Torres", foto: "https://via.placeholder.com/100"},
+        {nombre: "Juan Pérez", foto: "https://via.placeholder.com/100"}
+    ],
+    cabildante: [
+        {nombre: "Laura Gómez", foto: "https://via.placeholder.com/100"},
+        {nombre: "Diego Castro", foto: "https://via.placeholder.com/100"}
+    ]
+};
+
+let codigoActual = null;
+
+function validarCodigo() {
+    const codigo = document.getElementById("codigo").value.trim();
+    const mensaje = document.getElementById("mensaje");
+
+    if (!codigosValidos.includes(codigo)) {
+        mensaje.innerText = "Código inválido.";
+        mensaje.style.color = "red";
+        return;
+    }
+
+    if (localStorage.getItem("voto_" + codigo)) {
+        mensaje.innerText = "Este código ya fue utilizado.";
+        mensaje.style.color = "red";
+        return;
+    }
+
+    codigoActual = codigo;
+    document.getElementById("login").style.display = "none";
+    document.getElementById("votacion").style.display = "block";
+    cargarCandidatos();
+}
+
+function cargarCandidatos() {
+    Object.keys(candidatos).forEach(categoria => {
+        const contenedor = document.getElementById(categoria);
+        candidatos[categoria].forEach((candidato, index) => {
+            const card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = `
+                <input type="radio" name="${categoria}" value="${candidato.nombre}" required>
+                <img src="${candidato.foto}">
+                <p>${candidato.nombre}</p>
+            `;
+            contenedor.appendChild(card);
+        });
+    });
+}
+
+function enviarVoto() {
+    const form = document.getElementById("votacion");
+
+    const personeria = form.querySelector('input[name="personeria"]:checked');
+    const contraloria = form.querySelector('input[name="contraloria"]:checked');
+    const cabildante = form.querySelector('input[name="cabildante"]:checked');
+
+    if (!personeria || !contraloria || !cabildante) {
+        alert("Debe seleccionar una opción en cada categoría.");
+        return;
+    }
+
+    const voto = {
+        personeria: personeria.value,
+        contraloria: contraloria.value,
+        cabildante: cabildante.value
+    };
+
+    localStorage.setItem("voto_" + codigoActual, JSON.stringify(voto));
+
+    alert("¡Voto registrado correctamente!");
+    location.reload();
+}
+</script>
+
+</body>
+</html>
